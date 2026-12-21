@@ -1,0 +1,69 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Varmax — сантехника, Актобе</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#141821;--mut:#687080;--acc:#1668e3}
+[data-t="1"]{--bg:#0f131a;--card:#1a202b;--ink:#f2f4f8;--mut:#9aa4b5;--acc:#4d91ff}
+[data-t="2"]{--bg:#eaf6f4;--card:#fff;--ink:#0e2a27;--mut:#557571;--acc:#0b8a7a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;text-align:center;padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:420px;margin:auto}
+.logo{width:92px;height:92px;border-radius:50%;background:var(--acc);color:#fff;font-size:42px;font-weight:700;display:grid;place-items:center;margin:8px auto 12px}
+p,small,footer{color:var(--mut)}
+button,.b,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid #8883;border-radius:14px;padding:12px}
+button,.b{cursor:pointer;text-decoration:none}
+.b{display:block;text-align:left;margin-top:10px}.b small{display:block}
+.row{display:flex;gap:8px;margin:14px 0}.row>*{flex:1}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:16px 0}
+#stars button{font-size:26px;border:0;padding:4px 8px}
+input,textarea{width:100%;margin:6px 0}
+.main{background:var(--acc);color:#fff;width:100%}
+#theme{float:right}
+dialog{background:var(--card);color:var(--ink);border:0;border-radius:18px;width:min(92vw,400px);padding:16px;text-align:center}
+#qr{background:#fff;padding:12px;width:max-content;margin:12px auto}
+[hidden]{display:none!important}
+</style></head><body><main>
+<button id="theme" aria-label="Тема">◐</button><br clear="all">
+<div class="logo">V</div><h1 id="name">Varmax</h1><p id="desc">Всё для вашей сантехники. Бойлеры, насосы, водопровод.</p><p>Актобе, ул. Динмухамеда Кунаева, 84</p>
+<div id="links"></div>
+<div class="row"><button id="save">Сохранить контакт</button><button id="share">Поделиться</button><button id="qrb">QR-код</button></div>
+<div class="card"><h2>Оцените нас</h2><p>Ваша оценка помогает нам стать лучше</p><div id="stars"></div>
+<div id="bad" hidden><p>Расскажите, что пошло не так. Отзыв получит администрация.</p><textarea id="text" rows="3"></textarea><button class="main" id="send">Отправить администрации</button></div></div>
+<footer>© Varmax · <a href="#" id="adm">Вход для администрации</a></footer>
+</main>
+<dialog id="qd"><h3>QR-код страницы</h3><div id="qr"></div><button onclick="qd.close()">Закрыть</button></dialog>
+<dialog id="ad"><h3>Администрация</h3>
+<div id="login"><input id="pw" type="password" placeholder="Пароль"><button class="main" id="in">Войти</button></div>
+<div id="panel" hidden>
+<div class="row"><button data-tab="r">Отзывы</button><button data-tab="o">Оформление</button><button data-tab="d">Данные</button></div>
+<div id="r"></div>
+<div id="o" hidden><div class="row"><button data-th="0">Светлая</button><button data-th="1">Тёмная</button><button data-th="2">Бирюзовая</button></div></div>
+<div id="d" hidden><input id="n" placeholder="Название"><input id="ds" placeholder="Описание"><input id="np" type="password" placeholder="Новый пароль"><button class="main" id="ok">Сохранить</button></div>
+</div><button onclick="ad.close()">Закрыть</button></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const C={"tel": "+77010555588", "show": "+7 701 055 55 88", "wa": [["77010555588", "+7 701 055 55 88"], ["77000557799", "+7 700 055 77 99"]], "gis": "https://2gis.kz/aktobe/firm/70000001078952624"},$=i=>document.getElementById(i),P="vx-aktobe-";
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(P+k))??d}catch(e){return d}};
+const set=(k,v)=>{try{localStorage.setItem(P+k,JSON.stringify(v))}catch(e){}};
+const wa=(n,t)=>`https://wa.me/${n}?text=${encodeURIComponent(t)}`;
+const L=[["tel:"+C.tel,"Позвонить",C.show],...C.wa.map(w=>[wa(w[0],"Здравствуйте! Пишу с сайта Varmax."),"WhatsApp",w[1]]),["https://instagram.com/varmax.kz","Instagram","@varmax.kz"],[C.gis,"2ГИС","Адрес и отзывы"]];
+$("links").innerHTML=L.map(l=>`<a class="b" href="${l[0]}" ${l[0][0]=="t"?"":'target="_blank" rel="noopener"'}><b>${l[1]}</b><small>${l[2]}</small></a>`).join("");
+let th=get("th",0),rate=0;
+const theme=t=>{th=t;document.documentElement.dataset.t=t;set("th",t)};theme(th);
+$("theme").onclick=()=>theme((th+1)%3);
+const info=()=>{$("name").textContent=get("n","Varmax");$("desc").textContent=get("ds",$("desc").textContent)};info();
+const stars=()=>$("stars").innerHTML=[1,2,3,4,5].map(n=>`<button data-n="${n}" aria-label="Оценка ${n}">${n<=rate?"★":"☆"}</button>`).join("");stars();
+$("stars").onclick=e=>{const n=+e.target.dataset.n;if(!n)return;rate=n;stars();$("bad").hidden=n>3;if(n>3)location.href=C.gis+"/tab/reviews"};
+$("send").onclick=()=>{const t=$("text").value.trim();if(!t)return $("text").focus();
+set("rv",[...get("rv",[]),`${new Date().toLocaleDateString("ru")} · ${rate}★ · ${t}`]);
+window.open(wa(C.wa[0][0],`Отзыв о Varmax (Актобе), оценка ${rate}/5: ${t}`),"_blank");$("text").value=""};
+$("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([`BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Varmax Актобе\r\nTEL:${C.tel}\r\nEND:VCARD`],{type:"text/vcard"}));a.download="varmax.vcf";a.click()};
+$("share").onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Varmax",url:location.href});else{await navigator.clipboard.writeText(location.href);$("share").textContent="Скопировано"}}catch(e){}};
+$("qrb").onclick=()=>{$("qr").innerHTML="";$("qd").showModal();new QRCode($("qr"),{text:location.href,width:200,height:200})};
+$("adm").onclick=e=>{e.preventDefault();$("ad").showModal()};
+$("in").onclick=()=>{if($("pw").value!==get("pw","varmax2026"))return $("pw").value="",$("pw").placeholder="Неверный пароль";
+$("login").hidden=true;$("panel").hidden=false;$("n").value=$("name").textContent;$("ds").value=$("desc").textContent;
+const r=get("rv",[]);$("r").textContent="";(r.length?r:["Отзывов пока нет"]).forEach(x=>{const p=document.createElement("p");p.textContent=x;$("r").append(p)})};
+$("panel").onclick=e=>{const d=e.target.dataset;if(d.tab)["r","o","d"].forEach(i=>$(i).hidden=i!==d.tab);if(d.th)theme(+d.th)};
+$("ok").onclick=()=>{set("n",$("n").value);set("ds",$("ds").value);if($("np").value)set("pw",$("np").value);info();$("ok").textContent="Сохранено"};
+</script></body></html>
